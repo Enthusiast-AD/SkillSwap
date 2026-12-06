@@ -78,7 +78,7 @@ function SyncSiteHead() {
 export default function App() {
   return (
     <AuthProvider>
-      <Toaster />
+      <Toaster position="top-right" richColors />
       <Router>
         <ScrollToTop />
         <SyncSiteHead />

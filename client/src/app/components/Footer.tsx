@@ -1,33 +1,47 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import { Github } from "lucide-react";
+import { Logo, Wordmark } from "./Logo";
 
 export function Footer() {
   return (
-    <footer className="bg-black border-t border-white/5 text-neutral-500 py-12 text-xs font-light tracking-wide">
-      <div className="container mx-auto px-6">
-        <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6 mb-16 border-b border-white/5 pb-12">
-           <div className="text-white font-medium text-lg">
-              © 2026 Peersy Inc.
-           </div>
-           
-           <div className="flex gap-8 flex-wrap text-neutral-400">
-              <Link to="/privacy" className="hover:text-white transition-colors">Privacy Policy</Link>
-              <Link to="/terms" className="hover:text-white transition-colors">Terms of Use</Link>
-           </div>
+    <footer className="bg-white border-t border-slate-200 text-slate-500 py-12 text-sm">
+      <div className="container mx-auto px-6 max-w-6xl">
+        <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6 pb-8 border-b border-slate-100">
+          <Link to="/" className="flex items-center gap-2.5">
+            <Logo className="w-7 h-7" tone="brand" />
+            <Wordmark className="text-base" tone="dark" />
+          </Link>
 
-           <div className="flex gap-4 text-neutral-400">
-              <a href="https://github.com/Enthusiast-AD/Peer-to-peer-Barter-system" target="_blank" rel="noopener noreferrer" aria-label="Peersy on GitHub" className="hover:text-white transition-colors"><Github className="w-4 h-4" /></a>
-           </div>
+          <div className="flex gap-6 flex-wrap text-slate-600 text-sm">
+            <Link to="/help" className="hover:text-slate-950 transition-colors">
+              Help Center
+            </Link>
+            <Link to="/safety" className="hover:text-slate-950 transition-colors">
+              Safety
+            </Link>
+            <Link to="/privacy" className="hover:text-slate-950 transition-colors">
+              Privacy Policy
+            </Link>
+            <Link to="/terms" className="hover:text-slate-950 transition-colors">
+              Terms of Service
+            </Link>
+          </div>
+
+          <a
+            href="https://github.com/Enthusiast-AD/Peer-to-peer-Barter-system"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Peersy on GitHub"
+            className="text-slate-500 hover:text-slate-950 transition-colors"
+          >
+            <Github className="w-4 h-4" />
+          </a>
         </div>
 
-        <div className="max-w-4xl space-y-4 text-neutral-600">
-           <p>
-              Peersy is a video-based skill exchange platform, connecting people to teach and learn through live one-on-one sessions. Any trademarks are the property of their respective owners. Unless otherwise noted, use of third party logos does not imply endorsement of, sponsorship of, or affiliation with Peersy.
-           </p>
-           <p>
-              Peersy is a technology company, not a university. Educational services are provided by community members.
-           </p>
+        <div className="pt-6 flex flex-col sm:flex-row justify-between gap-4 text-xs text-slate-500">
+          <p>© {new Date().getFullYear()} Peersy. Peer-to-peer skill exchange for learners.</p>
+          <p>Live sessions run over encrypted browser video rooms.</p>
         </div>
       </div>
     </footer>
