@@ -113,9 +113,14 @@ const reviewReport = asyncHandler(async (req, res) => {
   if (!report) throw new ApiError(404, 'Report not found');
   if (report.status !== 'PENDING') throw new ApiError(400, 'Report already reviewed');
 
-  const session = await prisma.session.findUnique({ where: { id: report.sessionId } });
-
   const result = await prisma.$transaction(async (tx) => {
+    const lockedReports = await tx.$queryRaw`SELECT * FROM "NoShowReports" WHERE id = ${reportId}::uuid FOR UPDATE`;
+    const currentReport = lockedReports[0];
+    if (!currentReport) throw new ApiError(404, 'Report not found');
+    if (currentReport.status !== 'PENDING') throw new ApiError(400, 'Report already reviewed');
+
+    const session = await tx.session.findUnique({ where: { id: currentReport.sessionId } });
+
     const updatedReport = await tx.noShowReport.update({
       where: { id: reportId },
       data: {
@@ -127,11 +132,11 @@ const reviewReport = asyncHandler(async (req, res) => {
 
     if (approve) {
       // Apply warning / ban to the reported user.
-      const noShowUser = await tx.user.findUnique({ where: { id: report.reportedUser } });
+      const noShowUser = await tx.user.findUnique({ where: { id: currentReport.reportedUser } });
       const newWarnings = (noShowUser?.warnings ?? 0) + 1;
       const nowBanned = newWarnings >= 2;
       const userUpdate = await tx.user.update({
-        where: { id: report.reportedUser },
+        where: { id: currentReport.reportedUser },
         data: {
           warnings: newWarnings,
           banned: nowBanned,
@@ -140,22 +145,22 @@ const reviewReport = asyncHandler(async (req, res) => {
         select: { id: true, warnings: true, banned: true }
       });
 
-      // Teacher keeps escrowed credits as compensation; mark session completed.
-      if (session && (session.creditsReserved ?? 0) > 0) {
+      // Teacher keeps escrowed credits as compensation if not already settled; mark session completed.
+      if (session && session.status !== 'COMPLETED' && (session.creditsReserved ?? 0) > 0) {
         await tx.user.update({
           where: { id: session.teacherId },
           data: { credits: { increment: session.creditsReserved } }
         });
       }
       await tx.session.update({
-        where: { id: report.sessionId },
+        where: { id: currentReport.sessionId },
         data: { status: 'COMPLETED', creditsReserved: 0 }
       });
 
       // Notify the reported user.
       await tx.notification.create({
         data: {
-          userId: report.reportedUser,
+          userId: currentReport.reportedUser,
           type: 'system',
           title: nowBanned ? 'Account suspended' : 'Warning issued',
           body: nowBanned
@@ -169,12 +174,12 @@ const reviewReport = asyncHandler(async (req, res) => {
 
     // Reject: clear the session's no-show flags.
     await tx.session.update({
-      where: { id: report.sessionId },
+      where: { id: currentReport.sessionId },
       data: { noShowUserId: null, noShowReportedById: null, noShowReportedAt: null }
     });
     await tx.notification.create({
       data: {
-        userId: report.reportedUser,
+        userId: currentReport.reportedUser,
         type: 'system',
         title: 'No-show report dismissed',
         body: 'A no-show report against you was reviewed and dismissed.'

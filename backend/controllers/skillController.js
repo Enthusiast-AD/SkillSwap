@@ -13,10 +13,13 @@ const searchSkills = asyncHandler(async (req, res) => {
     const parsedPageSize = Math.min(50, Math.max(1, parseInt(pageSize, 10) || 20));
     const skip = (parsedPage - 1) * parsedPageSize;
 
-    const where = {};
+    const where = {
+        user: { banned: false }
+    };
 
+    let queries = [];
     if (query && String(query).trim()) {
-        const queries = String(query).split(',').map(q => q.trim()).filter(Boolean);
+        queries = String(query).split(',').map(q => q.trim()).filter(Boolean);
         if (queries.length > 0) {
             where.OR = queries.map(q => ({ name: { contains: q, mode: 'insensitive' } }));
         }
@@ -39,6 +42,18 @@ const searchSkills = asyncHandler(async (req, res) => {
         }),
         prisma.skill.count({ where })
     ]);
+
+    // Rank exact > prefix > substring matches for cleaner discovery
+    if (queries.length > 0) {
+        const lowerQueries = queries.map((q) => q.toLowerCase());
+        const rank = (name) => {
+            const lower = name.toLowerCase();
+            if (lowerQueries.some((q) => lower === q)) return 0;
+            if (lowerQueries.some((q) => lower.startsWith(q))) return 1;
+            return 2;
+        };
+        skills.sort((a, b) => rank(a.name) - rank(b.name) || a.name.localeCompare(b.name));
+    }
 
     res.json(new ApiResponse(200, {
         data: skills,

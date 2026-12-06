@@ -84,9 +84,9 @@ const googleAuthCallback = asyncHandler(async (req, res) => {
     const user = req.user;
     const token = signToken(user);
 
-    // Redirect to frontend with token
+    // Pass token in URL hash fragment so it stays out of server access logs and Referer headers.
     const clientUrl = process.env.CLIENT_URL || 'http://localhost:5173';
-    res.redirect(`${clientUrl}/oauth/callback?token=${token}`);
+    res.redirect(`${clientUrl}/oauth/callback#token=${encodeURIComponent(token)}`);
 });
 
 export { register, login, googleAuthCallback };

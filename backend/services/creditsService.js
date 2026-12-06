@@ -8,18 +8,18 @@ import { ApiError } from '../utils/ApiError.js';
 
 const sessionCost = (durationMinutes = 60) => Math.round(durationMinutes || 60);
 
-// Lock `amount` credits from the learner into the session reserve.
+// Lock `amount` credits from the learner into the session reserve atomically.
 const reserveCredits = async (tx, { learnerId, amount }) => {
-  const learner = await tx.user.findUnique({ where: { id: learnerId } });
-  if (!learner) throw new ApiError(404, 'Learner not found');
-  const balance = learner.credits ?? 0;
-  if (balance < amount) {
-    throw new ApiError(400, `Insufficient credits. You need ${amount} credits for this session but only have ${balance}.`);
-  }
-  await tx.user.update({
-    where: { id: learnerId },
+  const result = await tx.user.updateMany({
+    where: { id: learnerId, credits: { gte: amount } },
     data: { credits: { decrement: amount } }
   });
+  if (result.count === 0) {
+    const learner = await tx.user.findUnique({ where: { id: learnerId }, select: { id: true, credits: true } });
+    if (!learner) throw new ApiError(404, 'Learner not found');
+    const balance = learner.credits ?? 0;
+    throw new ApiError(400, `Insufficient credits. You need ${amount} credits for this session but only have ${balance}.`);
+  }
 };
 
 // Settle a completed CREDITS session: pay the teacher the actual elapsed

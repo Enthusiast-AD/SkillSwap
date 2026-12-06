@@ -51,18 +51,23 @@ const getUnreadCounts = asyncHandler(async (req, res) => {
   });
   const readMap = Object.fromEntries(reads.map((r) => [r.sessionId, r.lastReadAt.getTime()]));
 
-  // Count only messages newer than the user's last read per session.
+  // Count only messages newer than the user's last read per session in one query.
+  const messages = sessionIds.length > 0
+    ? await prisma.chatMessage.findMany({
+        where: {
+          sessionId: { in: sessionIds },
+          senderId: { not: req.user.id }
+        },
+        select: { sessionId: true, createdAt: true }
+      })
+    : [];
+
   const result = {};
-  for (const c of sessionIds) {
-    const lastRead = readMap[c];
-    const unreadCount = await prisma.chatMessage.count({
-      where: {
-        sessionId: c,
-        senderId: { not: req.user.id },
-        ...(lastRead ? { createdAt: { gt: new Date(lastRead) } } : {})
-      }
-    });
-    if (unreadCount > 0) result[c] = unreadCount;
+  for (const m of messages) {
+    const lastRead = readMap[m.sessionId];
+    if (!lastRead || m.createdAt.getTime() > lastRead) {
+      result[m.sessionId] = (result[m.sessionId] || 0) + 1;
+    }
   }
 
   res.json(new ApiResponse(200, result, 'Unread counts'));
@@ -155,9 +160,19 @@ const respondToProposal = asyncHandler(async (req, res) => {
     throw new ApiError(400, 'Proposal already responded to');
   }
 
-  const session = await prisma.session.findUnique({ where: { id: sessionId } });
-
   const result = await prisma.$transaction(async (tx) => {
+    const lockedSessions = await tx.$queryRaw`SELECT * FROM "Sessions" WHERE id = ${sessionId}::uuid FOR UPDATE`;
+    const session = lockedSessions[0];
+    if (!session) throw new ApiError(404, 'Session not found');
+    if (session.status !== 'PENDING' && session.status !== 'SCHEDULED') {
+      throw new ApiError(400, 'Cannot respond to a proposal for a completed or cancelled session');
+    }
+
+    const currentProposal = await tx.timeProposal.findUnique({ where: { id: proposalId } });
+    if (!currentProposal || currentProposal.status !== 'PENDING') {
+      throw new ApiError(400, 'Proposal already responded to');
+    }
+
     if (accept) {
       // Mark all other pending proposals declined, accept this one, schedule session.
       await tx.timeProposal.updateMany({
@@ -182,7 +197,7 @@ const respondToProposal = asyncHandler(async (req, res) => {
       const updatedSession = await tx.session.update({
         where: { id: sessionId },
         data: {
-          scheduledAt: proposal.proposedAt,
+          scheduledAt: currentProposal.proposedAt,
           status: 'SCHEDULED',
           meetingLink: session.meetingLink || `peersy-${sessionId}`,
           creditsReserved
@@ -213,7 +228,7 @@ const respondToProposal = asyncHandler(async (req, res) => {
           learnerEmail: learner.email,
           learnerName: learner.name,
           teacherName: withParticipants?.teacher?.name,
-          skillName: session.topic,
+          skillName: result.session.topic,
           scheduledAt: proposal.proposedAt,
           meetingLink: withParticipants?.meetingLink
         });
