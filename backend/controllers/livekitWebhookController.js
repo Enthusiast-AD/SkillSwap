@@ -50,7 +50,7 @@ const handleLiveKitWebhook = async (req, res) => {
   try {
     if (eventType === 'room_started') {
       await prisma.session.updateMany({
-        where: { id: sessionId },
+        where: { id: sessionId, startedAt: null },
         data: { startedAt: new Date() }
       });
     } else if (eventType === 'participant_joined') {
@@ -58,9 +58,9 @@ const handleLiveKitWebhook = async (req, res) => {
         where: { id: sessionId, startedAt: null },
         data: { startedAt: new Date() }
       });
-    } else if (eventType === 'room_finished' || eventType === 'participant_left') {
+    } else if (eventType === 'room_finished') {
       const session = await prisma.session.findUnique({ where: { id: sessionId } });
-      if (session && session.startedAt && !session.endedAt) {
+      if (session && session.startedAt) {
         const endedAt = new Date();
         const ms = endedAt.getTime() - session.startedAt.getTime();
         const minutes = Math.max(1, Math.ceil(ms / 60000));

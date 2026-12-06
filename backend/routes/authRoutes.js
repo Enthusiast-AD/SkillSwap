@@ -9,12 +9,22 @@ const router = express.Router();
 router.post('/register', authLimiter, registerValidation, register);
 router.post('/login', authLimiter, loginValidation, login);
 
-router.get('/google', passport.authenticate('google', { 
+const clientUrl = process.env.CLIENT_URL || 'http://localhost:5173';
+
+const ensureGoogleConfigured = (req, res, next) => {
+    if (!process.env.GOOGLE_CLIENT_ID || !process.env.GOOGLE_CLIENT_SECRET) {
+        return res.redirect(`${clientUrl}/login?error=oauth_unavailable`);
+    }
+    next();
+};
+
+router.get('/google', ensureGoogleConfigured, passport.authenticate('google', { 
     scope: ['profile', 'email'] 
 }));
 
 router.get('/google/callback', 
-    passport.authenticate('google', { failureRedirect: '/login', session: false }),
+    ensureGoogleConfigured,
+    passport.authenticate('google', { failureRedirect: `${clientUrl}/login?error=oauth_failed`, session: false }),
     googleAuthCallback
 );
 

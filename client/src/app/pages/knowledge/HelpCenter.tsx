@@ -1,32 +1,31 @@
-import { motion } from "motion/react";
 import { Navbar } from "../../components/Navbar";
 import { Footer } from "../../components/Footer";
 import { SEO } from "../../components/SEO";
-import { Zap, BookOpen, HelpCircle, MessageSquare } from "lucide-react";
+import { Coins, BookOpen, HelpCircle, MessageSquare } from "lucide-react";
 
 const faqs = [
   {
     question: "How does the credit system work?",
     answer:
-      "Every time you teach a skill, you earn credits. One hour of teaching equals 1 credit. You can then use these credits to learn from anyone else on the platform. It's a pure knowledge-for-knowledge exchange.",
-    icon: Zap,
+      "Every new member receives 60 starting credits. Teaching a credit-paid session earns 1 credit per minute (60 credits for a full hour). Credits are reserved when you book and settled for the exact minutes spent in the room—unused minutes refund automatically.",
+    icon: Coins,
   },
   {
-    question: "What skills can I barter?",
+    question: "What is the difference between barter and credits?",
     answer:
-      "Anything from programming and data science to graphic design, languages, or even cooking and music. As long as someone is willing to learn it and you can teach it, it's valid.",
+      "In a direct barter session, both members agree to swap skills one-for-one with zero credits exchanged. Credit sessions let you learn from someone even when you don't have a skill they currently want.",
     icon: BookOpen,
   },
   {
-    question: "Is it really free?",
+    question: "Is Peersy free to use?",
     answer:
-      "Yes, Peersy is 100% free. Our protocol ensures value retention for the community without transaction fees. We believe knowledge should be accessible to all students.",
+      "Yes. Peersy charges no platform fees or subscriptions. Credits are non-monetary community units earned strictly by teaching.",
     icon: HelpCircle,
   },
   {
-    question: "How do I schedule a session?",
+    question: "How do scheduling and live sessions work?",
     answer:
-      "Once you find a match, you can use our built-in scheduler to agree on a time. The platform provides integrated video rooms and shared workspaces for the session.",
+      "Pick an open time from your partner's weekly availability slots in the session thread. Once both peers agree, the built-in HD video room opens 10 minutes before the scheduled start.",
     icon: MessageSquare,
   },
 ];
@@ -43,52 +42,46 @@ export default function HelpCenter() {
   };
 
   return (
-    <div className="min-h-screen bg-black text-white">
-      <Navbar />
+    <div className="min-h-screen bg-white text-slate-950 flex flex-col">
+      <Navbar tone="light" />
       <SEO
         title="Help Center - FAQs"
-        description="Answers to common questions about the Peersy credit system, how skill bartering works, scheduling sessions, and more."
+        description="Answers to common questions about the Peersy credit system, direct skill bartering, scheduling sessions, and live video rooms."
         path="/help"
         jsonLd={faqJsonLd}
       />
 
-      <main className="pt-32 pb-24 container mx-auto px-6">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, ease: "easeOut" }}
-          className="max-w-4xl mx-auto"
-        >
-          <p className="text-xs uppercase tracking-widest text-neutral-500 mb-4">Support</p>
-          <h1 className="text-4xl md:text-5xl font-medium tracking-tight mb-4">
+      <main className="flex-1 pt-28 sm:pt-32 pb-24 container mx-auto px-6">
+        <div className="max-w-4xl mx-auto">
+          <h1 className="font-display text-4xl md:text-5xl font-semibold tracking-tight text-slate-950 mb-4">
             Help Center
           </h1>
-          <p className="text-neutral-400 text-lg font-light mb-16 leading-relaxed">
-            Everything you need to know about the Peersy ecosystem. Can't find
-            what you're looking for? Reach out to our community support.
+          <p className="text-slate-600 text-lg mb-14 leading-relaxed max-w-2xl">
+            Answers to the most common questions about credits, barter swaps, scheduling, and live classrooms.
           </p>
 
           <div className="grid md:grid-cols-2 gap-6">
-            {faqs.map((faq, idx) => {
+            {faqs.map((faq) => {
               const Icon = faq.icon;
               return (
-                <motion.div
-                  key={idx}
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: idx * 0.08 }}
-                  className="rounded-2xl border border-neutral-800 bg-[#0A0A0B] p-7 transition-colors hover:border-neutral-700"
+                <div
+                  key={faq.question}
+                  className="t-lift rounded-2xl border border-slate-200 bg-[#F8FAFE] p-7"
                 >
-                  <div className="w-10 h-10 rounded-lg bg-white/5 border border-neutral-800 flex items-center justify-center mb-5">
-                    <Icon className="w-5 h-5 text-neutral-300" />
+                  <div className="w-10 h-10 rounded-xl bg-blue-600/10 text-blue-600 flex items-center justify-center mb-5">
+                    <Icon className="w-5 h-5" />
                   </div>
-                  <h3 className="text-lg font-medium mb-3">{faq.question}</h3>
-                  <p className="text-neutral-400 leading-relaxed font-light">{faq.answer}</p>
-                </motion.div>
+                  <h2 className="font-display text-lg font-semibold text-slate-950 mb-2.5">
+                    {faq.question}
+                  </h2>
+                  <p className="text-sm text-slate-600 leading-relaxed">
+                    {faq.answer}
+                  </p>
+                </div>
               );
             })}
           </div>
-        </motion.div>
+        </div>
       </main>
 
       <Footer />

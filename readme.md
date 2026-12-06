@@ -1,160 +1,153 @@
-# Peersy - Student Skill Barter System
+# Peersy
 
-Peersy is a peer-to-peer skill exchange platform designed for students. It facilitates the sharing of knowledge without monetary transactions, allowing users to teach a skill they possess in exchange for learning something new.
+Peersy is a peer-to-peer skill exchange platform built for 1:1 live learning. Members can swap skills directly at zero credit cost or book sessions using community credits billed strictly by elapsed classroom minutes.
 
-![Peersy Banner](client/src/assets/banner.svg)
+## Features
 
-## 🚀 Features
+- **Dual Exchange Modes**: Book sessions via **Direct Barter** (1-for-1 skill swap, 0 credits) or **Credit Escrow** (60 starting credits per user, `1 credit/min` billed on actual LiveKit room duration with automatic refunds for unused minutes).
+- **Skill Discovery & Smart Matching**: Manage `TEACH` and `LEARN` skill profiles with atomic skill syncing, discover complementary peers, and search skills ranked by `exact > prefix > substring` match (excluding suspended accounts).
+- **Scheduling & Session Chat**: Configure recurring weekly availability slots, propose and respond to meeting times inline, exchange persistent session messages with unread counters, receive in-app notifications, and get automated session reminders via Resend email.
+- **Built-in LiveKit 1:1 Video Classroom**: Browser-based video rooms opening 10 minutes before scheduled start (with a 15-minute grace buffer), camera/microphone pre-join check, screen sharing, persistent room chat, and webhook-verified duration tracking (`/api/livekit/webhook`).
+- **Reviews & Moderation**: Post-session 1–5 star ratings and comments, organizer no-show reporting, and an admin review queue with automated warning and account-suspension enforcement.
+- **Auth & Transactional Integrity**: Email/password registration and Google OAuth 2.0 (hash-fragment `#token` handoff), JWT authentication with live account status checks, Helmet security headers, strict CORS allowlisting, rate limiting, `express-validator` input validation, and PostgreSQL row-level locking (`SELECT ... FOR UPDATE`) for credit escrow and session transitions.
+- **API Documentation & Syndication**: Interactive OpenAPI / Swagger UI at `/api/docs`, static reference in [API_DOCUMENTATION.md](API_DOCUMENTATION.md), and an RSS feed of latest skills at `/api/feeds/skills.rss`.
 
--   **User Authentication**: Secure sign-up and login with JWT and Google OAuth integration.
--   **Skill Management**: Users can list skills they can teach and skills they want to learn.
--   **Smart Matching**: The system suggests potential barter partners based on complementary skills.
--   **Real-time Communication**: Integrated chat and video conferencing for seamless sessions.
--   **Session Scheduling**: Organize and manage learning sessions efficiently.
--   **Reputation System**: Rate and review partners to build trust within the community.
--   **Dashboard**: A personalized hub for managing sessions, requests, and progress.
--   **Modern UI**: A clean, responsive interface built with React and Tailwind CSS v4.
+## Tech Stack
 
-## 🛠️ Tech Stack
+### Client (`client/`)
+- **Core**: React 18, TypeScript, Vite 6, React Router v7
+- **Styling & Motion**: Tailwind CSS v4, Motion, Torph, BorderBeam, custom CSS transition tokens (`src/styles/transitions.css`)
+- **UI & Icons**: Radix UI primitives (`Avatar`, `Dialog`, `Label`, `Slot`), Lucide React, Sonner
+- **Video & Networking**: `@livekit/components-react`, `livekit-client`, Axios
 
-### Client
--   **Framework**: [React](https://react.dev/) with [Vite](https://vitejs.dev/)
--   **Styling**: [Tailwind CSS v4](https://tailwindcss.com/)
--   **UI Components**: [Radix UI](https://www.radix-ui.com/), [Lucide React](https://lucide.dev/)
--   **State Management**: React Context API
--   **HTTP Client**: Axios
+### Backend (`backend/`)
+- **Runtime & Framework**: Node.js (ESM), Express 5
+- **Database & ORM**: PostgreSQL, Prisma ORM v7 (`@prisma/adapter-pg`)
+- **Auth & Security**: Passport.js (`passport-google-oauth20`), `jsonwebtoken`, `bcryptjs`, `helmet`, `cors`, `express-rate-limit`, `express-validator`
+- **Integrations & Docs**: `livekit-server-sdk`, Resend (`resend`), Swagger (`swagger-jsdoc`, `swagger-ui-express`)
 
-### Server
--   **Runtime**: [Node.js](https://nodejs.org/)
--   **Framework**: [Express.js](https://expressjs.com/)
--   **Database**: [PostgreSQL](https://www.postgresql.org/) with [Prisma ORM](https://www.prisma.io/)
--   **Authentication**: [Passport.js](https://www.passportjs.org/) (Google Strategy), JWT
--   **Video**: [LiveKit](https://livekit.io/) (open-source, self-hostable)
-
-## 📦 Installation
-
-To get a local copy up and running, follow these simple steps.
+## Getting Started
 
 ### Prerequisites
 
-*   Node.js (v18+ recommended)
-*   PostgreSQL
-*   npm or pnpm
+- Node.js v18+
+- [pnpm](https://pnpm.io/) (v10+ recommended)
+- PostgreSQL 14+
 
-### 1. Clone the repository
+### 1. Clone the Repository
 
 ```bash
-git clone https://github.com/yourusername/peersy.git
-cd peersy
+git clone https://github.com/Enthusiast-AD/SkillSwap.git
+cd SkillSwap
 ```
 
 ### 2. Backend Setup
 
-Navigate to the backend directory and install dependencies:
-
 ```bash
 cd backend
-npm install
-# or
 pnpm install
+cp .env.example .env
 ```
 
-Create a `.env` file in the `backend` directory based on the `.env.example` (or use the variables below):
+Configure `backend/.env` (see `backend/.env.example` for defaults and notes):
 
-```env
-PORT=8000
-DATABASE_URL=postgres://user:password@localhost:5432/peersy_db
-JWT_SECRET=your_long_random_jwt_secret
-GOOGLE_CLIENT_ID=your_google_client_id
-GOOGLE_CLIENT_SECRET=your_google_client_secret
-CLIENT_URL=http://localhost:5173
+| Category | Variables | Notes |
+|---|---|---|
+| Core & Database | `PORT`, `NODE_ENV`, `DATABASE_URL`, `DB_SSL_REJECT_UNAUTHORIZED` | PostgreSQL connection string; set `NODE_ENV=production` in production |
+| Auth & URLs | `JWT_SECRET`, `CLIENT_URL`, `SITE_URL` | `JWT_SECRET` must be 32+ chars in production; `CLIENT_URL` controls CORS and OAuth redirects |
+| Admin Bootstrap | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Seeds or updates the admin account on server startup |
+| Google OAuth | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Optional; Google login routes stay guarded if unset |
+| LiveKit Video | `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET`, `LIVEKIT_URL` | Point LiveKit webhooks to `<backend-url>/api/livekit/webhook` |
+| Email (Resend) | `RESEND_API_KEY`, `MAIL_FROM` | Used for session reminders and notifications |
 
-# LiveKit (required for video sessions) - get from https://cloud.livekit.io
-LIVEKIT_API_KEY=your_livekit_api_key
-LIVEKIT_API_SECRET=your_livekit_api_secret
-```
-
-Run database migrations and generate the Prisma client:
+Generate the Prisma client, apply database migrations, and start the API server:
 
 ```bash
-npm run db:generate
-npm run db:migrate
+pnpm db:generate
+pnpm db:migrate
+pnpm dev
 ```
 
-Start the backend server:
-
-```bash
-npm run dev
-```
-
-The server will start at `http://localhost:8000`.
+The backend runs on `http://localhost:8000` (Swagger UI at `http://localhost:8000/api/docs`).
 
 ### 3. Frontend Setup
 
-Open a new terminal, navigate to the client directory, and install dependencies:
-
 ```bash
 cd client
-npm install
-# or
 pnpm install
+cp .env.example .env
 ```
 
-Create a `.env` file in the `client` directory:
+Configure `client/.env`:
 
 ```env
 VITE_API_URL=http://localhost:8000/api
 VITE_LIVEKIT_URL=wss://your-project.livekit.cloud
 ```
 
-Start the development server:
+Start the development server or create a production build:
 
 ```bash
-npm run dev
+pnpm dev
+pnpm build
 ```
 
-The application will be available at `http://localhost:5173`.
+The frontend runs on `http://localhost:5173`.
 
-## 📂 Project Structure
+## Project Structure
 
-```
-barter-system/
-├── backend/                # Express.js API Gateway & Logic
-│   ├── controllers/        # Request handlers (User, Auth, Session, Skill)
-│   ├── db/                 # Database connection config
-│   ├── middlewares/        # Custom middlewares (Auth, Error handling)
-│   ├── models/             # Sequelize models (User, Skill, Session, Review)
-│   ├── routes/             # API route definitions
-│   ├── services/           # Business logic services
-│   ├── utils/              # Utility functions (ApiError, ApiResponse)
-│   ├── index.js            # Server entry point
-│   └── passport.js         # Passport.js strategy configuration
-├── client/                 # React Frontend Application
+```text
+.
+├── API_DOCUMENTATION.md          # Static REST API endpoint reference
+├── backend/
+│   ├── controllers/              # Route handlers (auth, users, skills, sessions, chat, availability, notifications, admin, feeds, LiveKit webhook)
+│   ├── db/                       # PostgreSQL / Prisma client connection
+│   ├── middlewares/              # JWT auth, admin guard, rate limiter, validators
+│   ├── prisma/                   # schema.prisma and database migrations
+│   ├── routes/                   # Express route modules
+│   ├── services/                 # Credits escrow, email, notifications, reminders, admin bootstrap
+│   ├── utils/                    # ApiError, ApiResponse, asyncHandler
+│   ├── index.js                  # Express app entry point and error handler
+│   ├── passport.js               # Google OAuth 2.0 strategy
+│   └── swagger.js                # OpenAPI specification
+├── client/
+│   ├── public/                   # Static assets, favicons, manifest, robots, sitemap
 │   ├── src/
 │   │   ├── app/
-│   │   │   ├── components/ # Reusable UI components (Navbar, Footer, Shadcn UI)
-│   │   │   ├── context/    # React Context providers (AuthContext)
-│   │   │   ├── pages/      # Application views/pages
-│   │   │   └── services/   # API integration services (Axios)
-│   │   ├── assets/         # Static assets (Images, SVGs)
-│   │   ├── styles/         # Global styles & Tailwind layers
-│   │   └── main.tsx        # React entry point
-│   ├── index.html          # HTML template
-│   ├── postcss.config.mjs  # PostCSS configuration
-│   └── vite.config.ts      # Vite bundler configuration
-└── README.md
+│   │   │   ├── components/       # Shared chrome, landing stage demos, scheduler, UI primitives
+│   │   │   ├── context/          # AuthContext provider
+│   │   │   ├── pages/            # Auth, landing, dashboard/, meet/, and knowledge/ views
+│   │   │   └── services/         # Axios API client and interceptors
+│   │   ├── assets/peers/         # Local WebP peer portraits for landing demos
+│   │   ├── styles/               # Tailwind layers, theme tokens, fonts, transitions.css
+│   │   └── main.tsx              # React entry point
+│   ├── index.html
+│   ├── pnpm-workspace.yaml
+│   └── vite.config.ts
+└── readme.md
 ```
 
-## 🤝 Contributing
+## API Overview
 
-Contributions make the open-source community such an amazing place to learn, inspire, and create. Any contributions you make are **greatly appreciated**.
+| Mount Path | Purpose |
+|---|---|
+| `/api/auth` | Registration, login, and Google OAuth endpoints |
+| `/api/users` | Authenticated user profile, password updates, and public peer profiles |
+| `/api/skills` | Ranked skill search and matching discovery |
+| `/api/sessions` | Session lifecycle, credit/barter acceptance, reviews, no-show reports, LiveKit tokens, chat messages, and time proposals |
+| `/api/availability` | Weekly recurring availability slot management |
+| `/api/notifications` | In-app notifications and read status |
+| `/api/admin` | Moderation queue, no-show report review, and user suspension management |
+| `/api/feeds/skills.rss` | RSS feed of recently added skills |
+| `/api/livekit/webhook` | Raw-body verified LiveKit room lifecycle webhook |
+| `/api/docs` | Interactive Swagger UI |
 
-1.  Fork the Project
-2.  Create your Feature Branch (`git checkout -b feature/AmazingFeature`)
-3.  Commit your Changes (`git commit -m 'Add some AmazingFeature'`)
-4.  Push to the Branch (`git push origin feature/AmazingFeature`)
-5.  Open a Pull Request
+## Contributing
 
-## 📄 License
+1. Fork the repository and create a feature branch (`git checkout -b feat/your-feature`).
+2. Keep changes focused and verify builds (`cd client && pnpm build`) before committing.
+3. Open a pull request against `main`.
 
-Distributed under the MIT License. See `LICENSE` for more information.
+## License
+
+ISC

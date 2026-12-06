@@ -1,0 +1,143 @@
+/*
+ * transitions.dev-aligned motion system:
+ * Unified easing, duration, origin-aware popover & panel transitions,
+ * tactile press feedback, and accessible prefers-reduced-motion fallbacks.
+ */
+:root {
+  --t-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --t-ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --t-ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --t-ease-spring: cubic-bezier(0.22, 1.25, 0.36, 1);
+  --t-fast: 140ms;
+  --t-base: 200ms;
+  --t-panel: 260ms;
+}
+
+.t-press {
+  transition:
+    transform var(--t-fast) var(--t-ease-out),
+    box-shadow var(--t-fast) var(--t-ease-out),
+    background-color var(--t-fast) ease,
+    border-color var(--t-fast) ease,
+    color var(--t-fast) ease;
+}
+
+.t-press:active:not(:disabled) {
+  transform: scale(0.97) translateY(0.5px);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .t-lift {
+    transition:
+      transform var(--t-base) var(--t-ease-out),
+      box-shadow var(--t-base) var(--t-ease-out),
+      border-color var(--t-base) ease;
+  }
+  .t-lift:hover {
+    transform: translateY(-2px);
+  }
+}
+
+.t-popover {
+  transform-origin: var(--transform-origin, bottom center);
+  opacity: 1;
+  transform: scale(1) translateY(0);
+  transition:
+    opacity 160ms var(--t-ease-out),
+    transform 180ms var(--t-ease-out);
+
+  @starting-style {
+    opacity: 0;
+    transform: scale(0.96) translateY(4px);
+  }
+}
+
+.t-panel {
+  opacity: 1;
+  transform: translateY(0);
+  transition:
+    opacity var(--t-panel) var(--t-ease-drawer),
+    transform var(--t-panel) var(--t-ease-drawer);
+
+  @starting-style {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+
+.t-modal {
+  opacity: 1;
+  transform: scale(1);
+  transition:
+    opacity 200ms var(--t-ease-out),
+    transform 220ms var(--t-ease-out);
+
+  @starting-style {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+
+.t-fade-up {
+  opacity: 1;
+  transform: translateY(0);
+  transition:
+    opacity 240ms var(--t-ease-out),
+    transform 260ms var(--t-ease-out);
+
+  @starting-style {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@keyframes t-shake-kf {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-5px); }
+  40% { transform: translateX(4px); }
+  60% { transform: translateX(-3px); }
+  80% { transform: translateX(2px); }
+}
+
+.t-shake {
+  animation: t-shake-kf 300ms var(--t-ease-out);
+}
+
+.t-blur-swap {
+  transition: filter 180ms ease, opacity 180ms ease;
+}
+
+.t-blur-swap[data-transitioning="true"] {
+  filter: blur(2px);
+  opacity: 0.7;
+}
+
+@keyframes t-progress-kf {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.t-progress {
+  transform-origin: left;
+  animation: t-progress-kf var(--t-progress-duration, 3600ms) linear forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .t-press,
+  .t-lift,
+  .t-popover,
+  .t-panel,
+  .t-modal,
+  .t-fade-up {
+    transition-duration: 0.01ms !important;
+    transform: none !important;
+  }
+  .t-shake,
+  .t-progress {
+    animation: none !important;
+  }
+}

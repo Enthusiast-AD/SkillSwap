@@ -63,6 +63,13 @@ app.use(cors({
     methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS']
 }));
 
+// LiveKit webhook - needs the raw body for signature verification, so it must
+// be registered BEFORE express.json() and BEFORE the /api rate limiter.
+app.post('/api/livekit/webhook',
+  express.raw({ type: '*/*', limit: '100kb' }),
+  handleLiveKitWebhook
+);
+
 // Protect against crashing on invalid JSON payloads
 app.use(express.json({ limit: '100kb', strict: true }));
 
@@ -90,13 +97,6 @@ app.use('/api/notifications', notificationRoutes);
 app.use('/api/availability', availabilityRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api/feeds', feedRoutes);
-
-// LiveKit webhook - needs the raw body for signature verification, so it must
-// be parsed with express.raw instead of express.json.
-app.post('/api/livekit/webhook',
-  express.raw({ type: '*/*', limit: '100kb' }),
-  handleLiveKitWebhook
-);
 
 app.get('/', (req, res) => {
   res.send('Peersy API is running');

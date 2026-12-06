@@ -15,7 +15,7 @@ export const verifyJWT = async (req, res, next) => {
     audience: 'peersy-client'
   }, async (err, payload) => {
     if (err) {
-        return res.status(403).json(new ApiResponse(403, null, "Invalid token"));
+        return res.status(401).json(new ApiResponse(401, null, "Invalid or expired token"));
     }
     // Re-validate the account on every request so bans and deletions take
     // effect immediately instead of waiting for the JWT to expire.

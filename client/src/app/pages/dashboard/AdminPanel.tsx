@@ -101,8 +101,8 @@ export default function AdminPanel() {
   return (
     <div className="space-y-8 pb-12">
       <div>
-        <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight flex items-center gap-2">
-          <Shield className="w-6 h-6 text-accent" /> Admin
+        <h1 className="font-display text-2xl sm:text-3xl font-semibold tracking-tight flex items-center gap-2">
+          <Shield className="w-6 h-6 text-primary" /> Admin
         </h1>
         <p className="text-muted-foreground mt-1.5 text-[15px]">Manage users, sessions, and no-show reports.</p>
       </div>
@@ -205,9 +205,9 @@ export default function AdminPanel() {
                   <div className="flex items-center gap-2 flex-wrap">
                     <p className="text-sm font-medium">{s.topic || 'Session'}</p>
                     <Badge variant="outline" className={`text-[10px] ${
-                      r.status === 'PENDING' ? 'border-amber-500/40 text-amber-500' :
-                      r.status === 'APPROVED' ? 'border-accent/40 text-accent' :
-                      'border-muted-foreground/40 text-muted-foreground'
+                      r.status === 'PENDING' ? 'border-amber-300 bg-amber-50 text-amber-700' :
+                      r.status === 'APPROVED' ? 'border-primary/30 bg-primary/5 text-primary' :
+                      'border-border text-muted-foreground'
                     }`}>{r.status.toLowerCase()}</Badge>
                   </div>
                   <p className="text-xs text-muted-foreground mt-1">
