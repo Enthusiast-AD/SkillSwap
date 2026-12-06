@@ -1,4 +1,3 @@
-import { motion } from "motion/react";
 import { Navbar } from "../../components/Navbar";
 import { Footer } from "../../components/Footer";
 import { SEO } from "../../components/SEO";
@@ -6,83 +5,74 @@ import { ShieldCheck, Eye, Lock, UserCheck } from "lucide-react";
 
 const guidelines = [
   {
-    title: "Verify Profiles",
+    title: "Check profiles and reviews",
     description:
-      "Check user reviews and skill badges before starting a session. Always trust users with a high trust score.",
+      "Review skills, bios, and past session ratings before requesting or accepting a session.",
     icon: UserCheck,
   },
   {
-    title: "On-Platform Sessions",
+    title: "Meet inside Peersy rooms",
     description:
-      "Use our integrated meeting rooms for all skill exchanges. Never share personal contact info like WhatsApp or Email.",
+      "Keep communication and video sessions on the platform so time tracking, chat, and credit escrow stay protected.",
     icon: Lock,
   },
   {
-    title: "Report Issues",
+    title: "Report unexcused no-shows",
     description:
-      "Our protocol relies on community integrity. Use the report button if a user is unprofessional or misrepresents their skills.",
+      "If a learner misses a scheduled session, hosts can submit a no-show report two minutes after start for admin review.",
     icon: Eye,
   },
   {
-    title: "Secure Verification",
+    title: "Protect your personal details",
     description:
-      "All student IDs are cryptographically hashed to ensure privacy while maintaining a secure peer network.",
+      "Avoid sharing private phone numbers, payment links, or sensitive credentials during live calls.",
     icon: ShieldCheck,
   },
 ];
 
 export default function SafetyGuidelines() {
   return (
-    <div className="min-h-screen bg-black text-white">
-      <Navbar />
+    <div className="min-h-screen bg-white text-slate-950 flex flex-col">
+      <Navbar tone="light" />
       <SEO
         title="Safety Guidelines"
-        description="Peersy safety guidelines: verify profiles, keep sessions on-platform, report issues, and protect your privacy during skill exchanges."
+        description="Peersy safety guidelines: check profiles, meet on-platform, report no-shows, and protect your privacy during skill exchanges."
         path="/safety"
       />
 
-      <main className="pt-32 pb-24 container mx-auto px-6">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, ease: "easeOut" }}
-          className="max-w-3xl mx-auto"
-        >
-          <p className="text-xs uppercase tracking-widest text-neutral-500 mb-4">Trust &amp; Safety</p>
-          <h1 className="text-4xl md:text-5xl font-medium tracking-tight mb-4">
+      <main className="flex-1 pt-28 sm:pt-32 pb-24 container mx-auto px-6">
+        <div className="max-w-3xl mx-auto">
+          <h1 className="font-display text-4xl md:text-5xl font-semibold tracking-tight text-slate-950 mb-4">
             Safety Guidelines
           </h1>
-          <p className="text-neutral-400 text-lg font-light mb-16 leading-relaxed">
-            Your security is our highest priority. We've built technical
-            safeguards and community protocols to ensure every skill exchange is
-            safe and productive.
+          <p className="text-slate-600 text-lg mb-14 leading-relaxed">
+            Clear standards and built-in safeguards to keep every peer session reliable and respectful.
           </p>
 
-          <div className="space-y-6">
-            {guidelines.map((item, idx) => {
+          <div className="space-y-5">
+            {guidelines.map((item) => {
               const Icon = item.icon;
               return (
-                <motion.div
-                  key={idx}
-                  initial={{ opacity: 0, x: -20 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ delay: idx * 0.08 }}
-                  className="rounded-2xl border border-neutral-800 bg-[#0A0A0B] p-7 flex flex-col md:flex-row gap-6 items-start md:items-center transition-colors hover:border-neutral-700"
+                <div
+                  key={item.title}
+                  className="t-lift rounded-2xl border border-slate-200 bg-[#F8FAFE] p-6 sm:p-7 flex flex-col sm:flex-row gap-5 items-start"
                 >
-                  <div className="w-12 h-12 rounded-xl bg-white/5 border border-neutral-800 shrink-0 flex items-center justify-center">
-                    <Icon className="w-6 h-6 text-neutral-300" />
+                  <div className="w-11 h-11 rounded-xl bg-blue-600/10 text-blue-600 shrink-0 flex items-center justify-center">
+                    <Icon className="w-5 h-5" />
                   </div>
                   <div>
-                    <h3 className="text-xl font-medium mb-2">{item.title}</h3>
-                    <p className="text-neutral-400 leading-relaxed font-light">
+                    <h2 className="font-display text-lg font-semibold text-slate-950 mb-1.5">
+                      {item.title}
+                    </h2>
+                    <p className="text-sm text-slate-600 leading-relaxed">
                       {item.description}
                     </p>
                   </div>
-                </motion.div>
+                </div>
               );
             })}
           </div>
-        </motion.div>
+        </div>
       </main>
 
       <Footer />
