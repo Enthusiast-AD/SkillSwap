@@ -1,27 +1,29 @@
 import { Navbar } from "../components/Navbar";
 import { HeroSection } from "../components/HeroSection";
-import { BentoFeatures } from "../components/BentoFeatures";
-import { SmartMatching } from "../components/SmartMatching";
+import { ExchangeModesSection } from "../components/ExchangeModesSection";
 import { HowItWorks } from "../components/HowItWorks";
+import { SmartMatching } from "../components/SmartMatching";
 import { CTASection } from "../components/CTASection";
 import { Footer } from "../components/Footer";
 import { SEO } from "../components/SEO";
 
 export default function LandingPage() {
   return (
-    <div className="min-h-screen bg-black text-white overflow-x-hidden font-sans selection:bg-white/20">
+    <div className="min-h-screen bg-white text-slate-950 overflow-x-hidden font-sans selection:bg-blue-600/15 selection:text-blue-900">
       <SEO
         title="Free Student Skill Exchange Platform"
-        description="Teach skills you know, earn credits, and learn new skills from real experts. Peersy is the free peer-to-peer skill barter platform for students."
+        description="Teach skills you know, earn credits, and learn new skills from peers through live 1:1 video sessions."
         path="/"
         type="website"
       />
       <Navbar />
-      <HeroSection />
-      <BentoFeatures />
-      <HowItWorks />
-      <SmartMatching />
-      <CTASection />
+      <main>
+        <HeroSection />
+        <ExchangeModesSection />
+        <HowItWorks />
+        <SmartMatching />
+        <CTASection />
+      </main>
       <Footer />
     </div>
   );
