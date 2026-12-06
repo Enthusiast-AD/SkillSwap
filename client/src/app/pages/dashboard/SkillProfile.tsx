@@ -126,7 +126,7 @@ export default function SkillProfile() {
         <>
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
             <div>
-              <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight">Skill profile</h1>
+              <h1 className="font-display text-2xl sm:text-3xl font-semibold tracking-tight">Skill profile</h1>
               <p className="text-muted-foreground mt-1.5 text-[15px]">Define who you are and what you want to achieve.</p>
             </div>
             {!isEditing && (
@@ -146,8 +146,8 @@ export default function SkillProfile() {
                 className="space-y-5"
               >
                 {!isProfileConfigured && (
-                  <div className="bg-accent/5 border border-accent/20 p-5 rounded-lg flex items-start gap-3">
-                    <div className="p-2.5 bg-accent/10 rounded-full text-accent shrink-0">
+                  <div className="bg-primary/5 border border-primary/20 p-5 rounded-xl flex items-start gap-3">
+                    <div className="p-2.5 bg-primary/10 rounded-full text-primary shrink-0">
                       <UserCircle className="w-5 h-5" />
                     </div>
                     <div>
@@ -189,7 +189,7 @@ export default function SkillProfile() {
                           <button onClick={() => removeSkillKnow(index)} className="text-accent/50 hover:text-accent transition-colors"><X className="w-3.5 h-3.5" /></button>
                         </Badge>
                       ))}
-                      {skillsIKnow.length === 0 && <span className="text-sm text-muted-foreground/70 italic">No skills added yet.</span>}
+                      {skillsIKnow.length === 0 && <span className="text-sm text-muted-foreground">No skills added yet.</span>}
                     </div>
                   </Card>
 
@@ -214,7 +214,7 @@ export default function SkillProfile() {
                           <button onClick={() => removeSkillLearn(index)} className="text-muted-foreground/50 hover:text-muted-foreground transition-colors"><X className="w-3.5 h-3.5" /></button>
                         </Badge>
                       ))}
-                      {skillsToLearn.length === 0 && <span className="text-sm text-muted-foreground/70 italic">No skills added yet.</span>}
+                      {skillsToLearn.length === 0 && <span className="text-sm text-muted-foreground">No skills added yet.</span>}
                     </div>
                   </Card>
                 </div>
@@ -254,7 +254,7 @@ export default function SkillProfile() {
                         <h2 className="text-lg font-semibold tracking-tight">{user?.name}</h2>
                         <ShieldCheck className="w-4 h-4 text-accent" />
                       </div>
-                      <p className="text-sm text-muted-foreground leading-relaxed">{user?.bio || <span className="italic">No bio provided.</span>}</p>
+                      <p className="text-sm text-muted-foreground leading-relaxed">{user?.bio || <span>No bio provided.</span>}</p>
                     </div>
                   </div>
                 </Card>
@@ -269,7 +269,7 @@ export default function SkillProfile() {
                       {skillsIKnow.map((s, i) => (
                         <Badge key={i} variant="outline" className="text-xs border-accent/25 text-accent py-1.5 px-3">{s}</Badge>
                       ))}
-                      {skillsIKnow.length === 0 && <span className="text-sm text-muted-foreground/70 italic">No teaching skills listed.</span>}
+                      {skillsIKnow.length === 0 && <span className="text-sm text-muted-foreground">No teaching skills listed.</span>}
                     </div>
                   </Card>
                   <Card className="p-6 border-border bg-card">
@@ -281,7 +281,7 @@ export default function SkillProfile() {
                       {skillsToLearn.map((s, i) => (
                         <Badge key={i} variant="outline" className="text-xs py-1.5 px-3">{s}</Badge>
                       ))}
-                      {skillsToLearn.length === 0 && <span className="text-sm text-muted-foreground/70 italic">No learning goals listed.</span>}
+                      {skillsToLearn.length === 0 && <span className="text-sm text-muted-foreground">No learning goals listed.</span>}
                     </div>
                   </Card>
                 </div>
